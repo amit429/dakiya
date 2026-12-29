@@ -5,7 +5,8 @@
   "description": "Research pipeline that finds people at a company and their most probable work emails.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
   },
   "scripts": {
     "lint": "eslint .",

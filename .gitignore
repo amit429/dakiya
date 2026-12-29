@@ -24,3 +24,9 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0b0f0d;
+  --color-sun: #ffe14a;
+  --color-sun-soft: #fff9d6;
+  --color-moss: #0b5d43;
+  --color-mint: #35b98a;
+  --color-sage: #5e9680;
+  --color-mist: #eef1ef;
+  --color-line: #dce1de;
+  --color-rule: #cfd6d2;
+  --color-slate: #3f4a44;
+  --color-muted: #56605a;
+  --color-stone: #66716b;
+  --color-ash: #a9b4ae;
+  --color-amber: #7a4b00;
+  --color-danger: #a3261b;
+
+  --font-sans: var(--font-geist-sans), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-moss);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-sun);
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--color-rule) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+/* Motion used by the run cards and landing page. */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-60px);
+  }
+  to {
+    transform: translateY(340px);
+  }
+}
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes flip {
+  from {
+    transform: rotateX(-95deg);
+  }
+}
+
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+.line-in {
+  animation: line-in 0.32s ease-out backwards;
+}
+.grow {
+  transform-origin: 0 50%;
+  animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 56px;
+  background: linear-gradient(rgb(255 225 74 / 0), rgb(255 225 74 / 0.38), rgb(255 225 74 / 0));
+  animation: scan 1.3s linear infinite;
+  pointer-events: none;
+}
+.ring {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--color-ink);
+  border-radius: 7px;
+  animation: ring 1.1s ease-out infinite;
+}
+.belt {
+  animation: belt 38s linear infinite;
+}
+.flip-tile {
+  transform-origin: 50% 0;
+  animation: flip 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.lift {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.lift:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--lift, var(--color-moss));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { PatternId } from './domain/patterns';
+import type { PatternId } from './domain/patterns'; // type only: keeps this file browser-safe
 
 // ---------------------------------------------------------------------------
 // Request
