@@ -1,4 +1,5 @@
 import 'server-only';
+import { loadRootEnv } from './env';
 
 export interface RateLimitResult {
   ok: boolean;
@@ -45,6 +46,7 @@ export class RateLimiter {
 const globalForLimiter = globalThis as unknown as { dakiyaLimiter?: RateLimiter };
 
 export function getRateLimiter(): RateLimiter {
+  loadRootEnv();
   const perHour = Number.parseInt(process.env.RATE_LIMIT_PER_HOUR ?? '10', 10);
   globalForLimiter.dakiyaLimiter ??= new RateLimiter(
     Number.isFinite(perHour) ? perHour : 10,

@@ -1,10 +1,7 @@
 import { resolve } from 'node:path';
-import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
 
-// One .env at the repo root serves the web app and the command-line runner.
-loadEnvConfig(resolve(process.cwd(), '../..'));
-
+// The repo-root .env is loaded at runtime by src/server/env.ts.
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: resolve(process.cwd(), '../..'),
