@@ -23,7 +23,10 @@ export function RecentSearches({ limit, manage = false }: { limit?: number; mana
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="recent-heading">
-      <h2 id="recent-heading" className="m-0 text-xl font-bold tracking-[-0.03em]">
+      <h2
+        id="recent-heading"
+        className="m-0 font-mono text-xs font-medium tracking-wide text-muted uppercase"
+      >
         {manage ? 'Saved in this browser' : 'Recent'}
       </h2>
       {list.length === 0 ? (
@@ -33,17 +36,17 @@ export function RecentSearches({ limit, manage = false }: { limit?: number; mana
             : 'Your searches show up here.'}
         </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col border-t border-ink p-0">
+        <ul className="m-0 flex list-none flex-col overflow-hidden rounded-2xl border border-line bg-white p-0">
           {list.map((r) => {
             const label =
               r.request.mode === 'team'
                 ? TEAM_TITLE(r.request.team)
                 : `Person: ${r.request.person}`;
             return (
-              <li key={r.id} className="flex items-stretch border-b border-line">
+              <li key={r.id} className="flex items-stretch border-b border-line last:border-0">
                 <Link
                   href={`/history/${r.id}`}
-                  className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-6 gap-y-0.5 px-1 py-4 text-ink no-underline hover:bg-sun-soft sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px]"
+                  className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-6 gap-y-0.5 px-5 py-4 text-ink no-underline hover:bg-sun-soft sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px]"
                 >
                   <span className="truncate font-semibold">{r.company.name}</span>
                   <span className="truncate text-slate">{label}</span>

@@ -6,9 +6,11 @@ export const metadata: Metadata = { title: 'Search' };
 
 export default function SearchPage() {
   return (
-    <div className="flex flex-col gap-[72px]">
+    <div className="flex flex-col gap-14">
       <SearchForm />
-      <RecentSearches limit={3} />
+      <div className="mx-auto w-full max-w-[760px]">
+        <RecentSearches limit={3} />
+      </div>
     </div>
   );
 }
