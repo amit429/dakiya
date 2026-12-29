@@ -31,82 +31,80 @@ export function useResearchStream() {
   const [state, dispatch] = useReducer(runReducer, undefined, initialRunState);
   const controller = useRef<AbortController | null>(null);
 
+  /** Stop the current search. Its request can no longer change what is shown. */
   const stop = useCallback(() => {
-    controller.current?.abort();
+    const current = controller.current;
+    if (!current) return;
     controller.current = null;
+    current.abort();
+    dispatch({
+      type: 'fail',
+      at: Date.now(),
+      code: 'cancelled',
+      message: 'You stopped the search.',
+    });
   }, []);
 
-  const start = useCallback(
-    async (request: ResearchRequestInput) => {
-      stop();
-      const abort = new AbortController();
-      controller.current = abort;
-      dispatch({ type: 'connect', at: Date.now() });
+  const start = useCallback(async (request: ResearchRequestInput) => {
+    controller.current?.abort();
+    const abort = new AbortController();
+    controller.current = abort;
+    // Only the latest search may update state; an older one finishing late is ignored.
+    const live = () => controller.current === abort;
+    const fail = (code: string, message: string) => {
+      if (live()) dispatch({ type: 'fail', at: Date.now(), code, message });
+    };
+    dispatch({ type: 'connect', at: Date.now() });
 
-      try {
-        const response = await fetch('/api/research', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(request),
-          signal: abort.signal,
-        });
-        if (!response.ok || !response.body) {
-          const body = (await response.json().catch(() => null)) as {
-            code?: string;
-            message?: string;
-          } | null;
-          dispatch({
-            type: 'fail',
-            at: Date.now(),
-            code: body?.code ?? `http_${response.status}`,
-            message: body?.message ?? 'The search could not start.',
-          });
-          return;
-        }
-
-        let finished = false;
-        for await (const raw of readLines(response.body)) {
-          const event = raw as RunEvent;
-          dispatch({ type: 'event', event, at: Date.now() });
-          if (event.type === 'run.finished') {
-            finished = true;
-            if (settingsStore.get().saveHistory) saveResult(event.result);
-          }
-          if (event.type === 'run.failed') finished = true;
-        }
-        if (!finished) {
-          dispatch({
-            type: 'fail',
-            at: Date.now(),
-            code: 'disconnected',
-            message: 'The connection dropped.',
-          });
-        }
-      } catch (error) {
-        if (abort.signal.aborted) {
-          dispatch({
-            type: 'fail',
-            at: Date.now(),
-            code: 'cancelled',
-            message: 'You stopped the search.',
-          });
-        } else {
-          console.error(error);
-          dispatch({
-            type: 'fail',
-            at: Date.now(),
-            code: 'network',
-            message: 'Lost the connection to the server.',
-          });
-        }
-      } finally {
-        if (controller.current === abort) controller.current = null;
+    try {
+      const response = await fetch('/api/research', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: abort.signal,
+      });
+      if (!response.ok || !response.body) {
+        const body = (await response.json().catch(() => null)) as {
+          code?: string;
+          message?: string;
+        } | null;
+        fail(
+          body?.code ?? `http_${response.status}`,
+          body?.message ?? 'The search could not start.',
+        );
+        return;
       }
-    },
-    [stop],
-  );
 
-  useEffect(() => stop, [stop]);
+      let finished = false;
+      for await (const raw of readLines(response.body)) {
+        if (!live()) return;
+        const event = raw as RunEvent;
+        dispatch({ type: 'event', event, at: Date.now() });
+        if (event.type === 'run.finished') {
+          finished = true;
+          if (settingsStore.get().saveHistory) saveResult(event.result);
+        }
+        if (event.type === 'run.failed') finished = true;
+      }
+      if (!finished) fail('disconnected', 'The connection dropped.');
+    } catch (error) {
+      if (!abort.signal.aborted) {
+        console.error(error);
+        fail('network', 'Lost the connection to the server.');
+      }
+    } finally {
+      if (live()) controller.current = null;
+    }
+  }, []);
+
+  // Leaving the page stops the search on the server too.
+  useEffect(
+    () => () => {
+      controller.current?.abort();
+      controller.current = null;
+    },
+    [],
+  );
 
   return { state, start, stop };
 }
