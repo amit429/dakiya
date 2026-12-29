@@ -57,6 +57,7 @@ export function useResearchStream() {
           } | null;
           dispatch({
             type: 'fail',
+            at: Date.now(),
             code: body?.code ?? `http_${response.status}`,
             message: body?.message ?? 'The search could not start.',
           });
@@ -74,15 +75,26 @@ export function useResearchStream() {
           if (event.type === 'run.failed') finished = true;
         }
         if (!finished) {
-          dispatch({ type: 'fail', code: 'disconnected', message: 'The connection dropped.' });
+          dispatch({
+            type: 'fail',
+            at: Date.now(),
+            code: 'disconnected',
+            message: 'The connection dropped.',
+          });
         }
       } catch (error) {
         if (abort.signal.aborted) {
-          dispatch({ type: 'fail', code: 'cancelled', message: 'You stopped the search.' });
+          dispatch({
+            type: 'fail',
+            at: Date.now(),
+            code: 'cancelled',
+            message: 'You stopped the search.',
+          });
         } else {
           console.error(error);
           dispatch({
             type: 'fail',
+            at: Date.now(),
             code: 'network',
             message: 'Lost the connection to the server.',
           });

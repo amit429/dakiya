@@ -25,6 +25,7 @@ export interface RunState {
   runId: string | null;
   request: ResearchRequest | null;
   startedAt: number | null;
+  endedAt: number | null;
   steps: StepCardState[];
   result: ResearchResult | null;
   error: { code: string; message: string } | null;
@@ -46,6 +47,7 @@ export const initialRunState = (): RunState => ({
   runId: null,
   request: null,
   startedAt: null,
+  endedAt: null,
   steps: emptySteps(),
   result: null,
   error: null,
@@ -54,7 +56,7 @@ export const initialRunState = (): RunState => ({
 export type RunAction =
   | { type: 'connect'; at: number }
   | { type: 'event'; event: RunEvent; at: number }
-  | { type: 'fail'; code: string; message: string }
+  | { type: 'fail'; code: string; message: string; at: number }
   | { type: 'reset' };
 
 const MAX_LINES = 40;
@@ -72,15 +74,16 @@ export function runReducer(state: RunState, action: RunAction): RunState {
       return {
         ...state,
         phase: 'failed',
+        endedAt: state.endedAt ?? action.at,
         error: { code: action.code, message: action.message },
         steps: state.steps.map((s) => (s.status === 'running' ? { ...s, status: 'failed' } : s)),
       };
     case 'event':
-      return applyEvent(state, action.event);
+      return applyEvent(state, action.event, action.at);
   }
 }
 
-function applyEvent(state: RunState, event: RunEvent): RunState {
+function applyEvent(state: RunState, event: RunEvent, at: number): RunState {
   switch (event.type) {
     case 'run.started':
       return { ...state, phase: 'running', runId: event.runId, request: event.request };
@@ -108,9 +111,9 @@ function applyEvent(state: RunState, event: RunEvent): RunState {
         })),
       };
     case 'run.finished':
-      return { ...state, phase: 'done', result: event.result };
+      return { ...state, phase: 'done', endedAt: at, result: event.result };
     case 'run.failed':
-      return runReducer(state, { type: 'fail', code: event.code, message: event.message });
+      return runReducer(state, { type: 'fail', code: event.code, message: event.message, at });
   }
 }
 
