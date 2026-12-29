@@ -46,8 +46,8 @@ export function SavedResult({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-sm text-muted">
-        <span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-sm text-muted">
           Saved {relativeDay(result.createdAt).toLowerCase()} ·{' '}
           {new Date(result.createdAt).toLocaleString('en', {
             dateStyle: 'medium',

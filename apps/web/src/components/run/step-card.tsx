@@ -61,9 +61,9 @@ function Line({ line }: { line: StepLine }) {
             className={cn(
               'flex-none rounded-[3px] font-medium',
               tone === 'ok' && 'text-moss',
-              tone === 'warn' && 'text-amber',
+              (tone === 'warn' || tone === 'strike') && 'text-amber',
               tone === 'hit' && 'bg-sun px-1.5 py-px text-ink',
-              !['ok', 'warn', 'hit'].includes(tone ?? '') && 'text-stone',
+              !['ok', 'warn', 'hit', 'strike'].includes(tone ?? '') && 'text-stone',
             )}
           >
             {line.tag}

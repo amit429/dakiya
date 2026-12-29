@@ -108,8 +108,8 @@ export function ResultsView({ result }: { result: ResearchResult }) {
 
       {tab === 'people' ? (
         people.length ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="flex min-w-0 flex-col gap-4">
               <PeopleTable
                 people={people}
                 picked={picked}
