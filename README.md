@@ -107,6 +107,20 @@ pnpm research --company acme.com --team engineering
 pnpm research --person "linkedin.com/in/someone" --json
 ```
 
+### Vercel
+
+1. Import the repo on Vercel and set **Root Directory** to `apps/web`. Vercel detects Next.js
+   and pnpm on its own; leave the build and install commands empty.
+2. Under **Settings → Environment Variables**, add `GEMINI_API_KEY` and `LURKAPI_API_KEY`
+   (and any of the optional variables above). Select Production, Preview and Development.
+3. Deploy. If you add or change a variable later, redeploy so new functions pick it up.
+
+Every variable is listed under `build.env` in `turbo.json`. Turborepo hides variables that
+aren't listed there, and Vercel warns about any that are missing. Add new ones there too.
+
+A search can take a couple of minutes. The research route sets `maxDuration = 300`, which is
+within the limit on every Vercel plan with Fluid compute (on by default).
+
 ### Docker
 
 ```bash

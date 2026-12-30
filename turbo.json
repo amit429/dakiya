@@ -4,7 +4,19 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "LURKAPI_API_KEY",
+        "LURKAPI_MAX_CREDITS_PER_PAGE",
+        "LURKAPI_MAX_PROFILES",
+        "RESEARCH_MAX_PAGES",
+        "RESEARCH_TIMEOUT_MS",
+        "CRAWLER_USER_AGENT",
+        "RATE_LIMIT_PER_HOUR",
+        "BLOCKED_DOMAINS"
+      ]
     },
     "dev": {
       "cache": false,
