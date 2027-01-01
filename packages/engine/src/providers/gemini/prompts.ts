@@ -65,6 +65,15 @@ ${RULES}
 JSON shape: {"name": string, "title": string|null, "linkedinUrl": string|null, "location": string|null, "sourceUrl": string|null}`;
 }
 
+export function employerPrompt(name: string): string {
+  return `Find the person named "${name}" and the company they work at now.
+Return their full name, their current employer, the employer's main website, their current job title, their LinkedIn profile URL if you saw one, their location and the URL where you found them.
+If several different people share this name and the search results don't make clear which one is meant, or you can't tell where they work now, set "ambiguous" to true and leave the other fields null.
+
+${RULES}
+JSON shape: {"ambiguous": boolean, "name": string|null, "company": string|null, "companyWebsite": string|null, "title": string|null, "linkedinUrl": string|null, "location": string|null, "sourceUrl": string|null}`;
+}
+
 export function readPeoplePrompt(company: string, team: Team | null, pages: Page[]): string {
   const focus = team
     ? ` Focus on ${TEAM_HINTS[team]}, but include other staff named with a role.`

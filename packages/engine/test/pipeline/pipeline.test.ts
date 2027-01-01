@@ -101,6 +101,15 @@ const model: ResearchModel = {
     location: null,
     sourceUrl: null,
   }),
+  findEmployer: async (name) => ({
+    name,
+    company: 'Acme',
+    companyWebsite: 'https://acme.example',
+    title: 'Principal engineer',
+    linkedinUrl: null,
+    location: null,
+    sourceUrl: null,
+  }),
   readPeople: async () => [
     {
       name: 'Leo Placeholder',
@@ -246,6 +255,26 @@ describe('runResearch: one person', () => {
       deps(),
     );
     expect(result.people[0]).toMatchObject({ name: 'Rohan Sample', employment: 'confirmed' });
+  });
+
+  it('looks up the employer when only a name is given', async () => {
+    const result = await runResearch({ mode: 'person', person: 'Nia Mockford' }, deps());
+    expect(result.company.mailDomain).toBe('acme.example');
+    expect(result.people[0]).toMatchObject({ name: 'Nia Mockford', title: 'Principal engineer' });
+    expect(result.people[0]!.email.primary).toBe('nia.mockford@acme.example');
+  });
+
+  it('asks for the company when the employer lookup is unsure', async () => {
+    const unsure = { ...model, findEmployer: async () => null };
+    await expect(
+      runResearch({ mode: 'person', person: 'Nia Mockford' }, deps({ model: unsure })),
+    ).rejects.toMatchObject({ code: 'need_company', step: 'discover' });
+  });
+
+  it('asks for the company when there is no model to look it up', async () => {
+    await expect(
+      runResearch({ mode: 'person', person: 'Nia Mockford' }, deps({ model: null })),
+    ).rejects.toMatchObject({ code: 'need_company', step: 'discover' });
   });
 });
 

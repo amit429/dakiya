@@ -1,3 +1,4 @@
+import { nameKey } from '../../domain/names';
 import {
   canonicalLinkedInUrl,
   isLinkedInCompanyUrl,
@@ -81,9 +82,34 @@ async function resolveTarget(ctx: RunContext): Promise<string> {
     return company;
   }
 
-  if (!r.company) throw new StepError('need_company', 'Add the company this person works at.');
   ctx.state.target = { name: r.person, title: null, linkedinUrl: null, location: null };
-  return r.company;
+  if (r.company) return r.company;
+  return findEmployer(ctx, r.person);
+}
+
+/** A name without a company: search for where they work now, or ask for the company. */
+async function findEmployer(ctx: RunContext, name: string): Promise<string> {
+  const { model } = ctx.deps;
+  if (!model) throw new StepError('need_company', `Add the company ${name} works at.`);
+  const found = await ctx.attempt(
+    'Employer search',
+    () => model.findEmployer(name, ctx.signal),
+    null,
+  );
+  if (!found)
+    throw new StepError(
+      'need_company',
+      `Couldn't tell where ${name} works. Add their company, or paste their LinkedIn profile.`,
+    );
+
+  const target = ctx.state.target!;
+  if (nameKey(found.name) === nameKey(name)) {
+    target.title = found.title;
+    target.linkedinUrl = found.linkedinUrl ? canonicalLinkedInUrl(found.linkedinUrl) : null;
+    target.location = found.location;
+  }
+  ctx.line('discover', { key: 'works at', value: found.company, tag: 'looked up' });
+  return found.companyWebsite ?? found.company;
 }
 
 async function resolveCompany(ctx: RunContext, query: string): Promise<Company> {

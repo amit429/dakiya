@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Page, Team } from '../../types';
 import type {
   CompanyFacts,
+  EmployerLead,
   FormatHint,
   PageLead,
   PeopleQuery,
@@ -49,6 +50,16 @@ const PeopleSchema = z
       return parsed.success ? [parsed.data] : [];
     }),
   );
+const EmployerSchema = z.object({
+  ambiguous: z.boolean().nullish(),
+  name: str,
+  company: str,
+  companyWebsite: url,
+  title: str,
+  linkedinUrl: url,
+  location: str,
+  sourceUrl: url,
+});
 const HintSchema = z.object({
   format: str,
   share: z.number().min(0).max(100).nullish(),
@@ -93,6 +104,23 @@ export class GeminiResearchModel implements ResearchModel {
 
   async findPerson(name: string, company: string, signal: AbortSignal): Promise<PersonLead | null> {
     return this.ask(prompts.personPrompt(name, company), PersonSchema, { search: true, signal });
+  }
+
+  async findEmployer(name: string, signal: AbortSignal): Promise<EmployerLead | null> {
+    const out = await this.ask(prompts.employerPrompt(name), EmployerSchema, {
+      search: true,
+      signal,
+    });
+    if (!out || out.ambiguous || !out.company) return null;
+    return {
+      name: out.name ?? name,
+      company: out.company,
+      companyWebsite: out.companyWebsite,
+      title: out.title,
+      linkedinUrl: out.linkedinUrl,
+      location: out.location,
+      sourceUrl: out.sourceUrl,
+    };
   }
 
   async readPeople(

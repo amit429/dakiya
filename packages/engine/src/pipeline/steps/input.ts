@@ -1,4 +1,4 @@
-import { looksLikeDomain, registrableDomain, toUrl } from '../../domain/urls';
+import { isLinkedInProfileUrl, looksLikeDomain, registrableDomain, toUrl } from '../../domain/urls';
 import { StepError, type Step } from '../context';
 
 const SENIORITY_LABEL = {
@@ -20,7 +20,8 @@ export const inputStep: Step = {
       ctx.line('input', { key: 'region', value: r.region || 'anywhere' });
     } else {
       ctx.line('input', { key: 'person', value: r.person });
-      ctx.line('input', { key: 'company', value: r.company || 'from their profile' });
+      const unnamed = isLinkedInProfileUrl(r.person) ? 'from their profile' : 'to look up';
+      ctx.line('input', { key: 'company', value: r.company || unnamed });
     }
 
     const typed = r.company && looksLikeDomain(r.company) ? toUrl(r.company)?.hostname : null;

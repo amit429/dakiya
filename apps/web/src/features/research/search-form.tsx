@@ -57,17 +57,33 @@ function readPerson(v: string): { label: string; icon: ReactNode } | null {
   return { label: 'Name', icon: <PersonIcon size={14} /> };
 }
 
-/** Starts from the person's usual search; remounts once their settings have loaded. */
-export function SearchForm() {
+/**
+ * Starts from the person's usual search; remounts once their settings have loaded.
+ * canFindEmployer: the server can look up where a named person works, so the company is optional.
+ */
+export function SearchForm({ canFindEmployer }: { canFindEmployer: boolean }) {
   const settings = useSettings();
   const hydrated = useHydrated();
-  return <SearchFormFields key={hydrated ? 'saved' : 'default'} defaults={settings} />;
+  return (
+    <SearchFormFields
+      key={hydrated ? 'saved' : 'default'}
+      defaults={settings}
+      canFindEmployer={canFindEmployer}
+    />
+  );
 }
 
-function SearchFormFields({ defaults }: { defaults: Settings }) {
+function SearchFormFields({
+  defaults,
+  canFindEmployer,
+}: {
+  defaults: Settings;
+  canFindEmployer: boolean;
+}) {
   const router = useRouter();
   const errorId = useId();
   const mainInput = useRef<HTMLInputElement>(null);
+  const companyInput = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>('team');
   const [company, setCompany] = useState('');
   const [person, setPerson] = useState('');
@@ -77,6 +93,7 @@ function SearchFormFields({ defaults }: { defaults: Settings }) {
   const [error, setError] = useState<string | null>(null);
 
   const isProfileLink = PROFILE_LINK.test(person);
+  const needsCompany = mode === 'person' && !isProfileLink && !canFindEmployer;
   const main = mode === 'team' ? company : person;
   const setMain = mode === 'team' ? setCompany : setPerson;
   const detected = mode === 'team' ? readCompany(company) : readPerson(person);
@@ -94,6 +111,11 @@ function SearchFormFields({ defaults }: { defaults: Settings }) {
         mode === 'team' ? 'Add a company name or website.' : 'Add a name or a LinkedIn link.',
       );
       mainInput.current?.focus();
+      return;
+    }
+    if (needsCompany && company.trim().length < 2) {
+      setError('Add the company they work at, or paste their LinkedIn profile.');
+      companyInput.current?.focus();
       return;
     }
     const q =
@@ -259,16 +281,30 @@ function SearchFormFields({ defaults }: { defaults: Settings }) {
               We&apos;ll read the profile to see where they work now.
             </p>
           ) : (
-            <Option label="Company" hint="Optional. Helps with common names.">
+            <Option
+              label="Company"
+              hint={
+                needsCompany
+                  ? 'Needed for a name. Or paste their LinkedIn profile instead.'
+                  : "Optional. We'll look up where they work. Add it for common names."
+              }
+            >
               <div className="relative">
                 <BuildingIcon
                   size={18}
                   className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
                 />
                 <input
-                  aria-label="Company (optional)"
+                  ref={companyInput}
+                  aria-label={needsCompany ? 'Company' : 'Company (optional)'}
+                  aria-required={needsCompany}
+                  aria-invalid={needsCompany && !!error}
+                  aria-describedby={needsCompany && error ? errorId : undefined}
                   value={company}
-                  onChange={(e) => setCompany(e.target.value)}
+                  onChange={(e) => {
+                    setCompany(e.target.value);
+                    setError(null);
+                  }}
                   placeholder="company.com or company name"
                   autoComplete="off"
                   autoCapitalize="off"
