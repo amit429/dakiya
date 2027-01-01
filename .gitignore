@@ -30,3 +30,6 @@ coverage/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# local drafts (posts, notes): not part of the repo
+docs/
