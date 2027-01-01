@@ -42,6 +42,12 @@ export interface PersonLead {
   sourceUrl: string | null;
 }
 
+/** Where a person named without a company works now, when search makes it clear. */
+export interface EmployerLead extends PersonLead {
+  company: string;
+  companyWebsite: string | null;
+}
+
 export interface FormatHint {
   format: string;
   share: number | null;
@@ -67,6 +73,8 @@ export interface ResearchModel {
   ): Promise<PageLead[]>;
   findPeople(query: PeopleQuery, signal: AbortSignal): Promise<PersonLead[]>;
   findPerson(name: string, company: string, signal: AbortSignal): Promise<PersonLead | null>;
+  /** Null when the person can't be found or the name fits more than one person. */
+  findEmployer(name: string, signal: AbortSignal): Promise<EmployerLead | null>;
   readPeople(
     company: string,
     team: Team | null,

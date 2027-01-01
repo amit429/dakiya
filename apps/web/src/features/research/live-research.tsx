@@ -13,6 +13,7 @@ import { useResearchStream } from './use-research-stream';
 
 const ERROR_HELP: Record<string, string> = {
   company_not_found: 'Try the website address, like acme.com, instead of the name.',
+  need_company: 'Use Change search to add the company, like acme.com.',
   blocked: 'This company asked not to be researched.',
   skipped: 'It is on your skip list. You can change that in Settings.',
   rate_limited: 'Searches are limited per hour so the free service stays up for everyone.',
